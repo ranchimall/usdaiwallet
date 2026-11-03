@@ -72,6 +72,12 @@
           </a>
         </li>
         <li>
+          <a href="#" class="nav-link" data-page="transfer">
+            <i class="fas fa-globe"></i>
+            <span>Transfer</span>
+          </a>
+        </li>
+        <li>
           <a href="#" class="nav-link" data-page="exchange">
             <i class="fas fa-exchange-alt"></i>
             <span>Exchange</span>
@@ -139,13 +145,6 @@
                     onclick="copyToClipboard('flo-address')"
                   >
                     <i class="fa-regular fa-copy"></i>
-                  </button>
-                  <button
-                    class="input-action-btn"
-                    onclick="checkUsdaiForAddress('flo-address')"
-                    title="Check USDAI Balance"
-                  >
-                    <i class="fas fa-coins"></i>
                   </button>
                 </div>
               </div>
@@ -305,13 +304,6 @@
                       onclick="copyToClipboard('recover-flo-address')"
                     >
                       <i class="fa-regular fa-copy"></i>
-                    </button>
-                    <button
-                      class="input-action-btn"
-                      onclick="checkUsdaiForAddress('recover-flo-address')"
-                      title="Check USDAI Balance"
-                    >
-                      <i class="fas fa-coins"></i>
                     </button>
                   </div>
                 </div>
@@ -688,6 +680,150 @@
         </div><!-- /send-tab -->
 
         <!-- ═══════════ Exchange Page (USDx ↔ USDAI) ═══════════ -->
+        <!-- Universal Transfer Page -->
+        <div id="transfer-tab" class="page tab-content hidden">
+          <div class="page-header">
+            <h2><i class="fas fa-globe"></i> Universal Transfer</h2>
+            <p>Send USDT across chains using a single FLO private key</p>
+          </div>
+
+          <div class="card">
+            <div class="form-group">
+              <label for="tr-privkey"><i class="fas fa-key"></i> FLO Private Key</label>
+              <div class="input-with-actions">
+                <input
+                  type="password"
+                  id="tr-privkey"
+                  class="form-input"
+                  placeholder="Stays on your device — never sent anywhere"
+                />
+                <button
+                  type="button"
+                  class="input-action-btn password-toggle"
+                  onclick="toggleVisibility('tr-privkey')"
+                >
+                  <i class="fas fa-eye"></i>
+                </button>
+                <button
+                  type="button"
+                  class="input-action-btn clear-btn"
+                  onclick="clearInput('tr-privkey')"
+                >
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div class="form-text">
+                The same key controls your FLO, Ethereum, BNB Chain and Tron addresses.
+              </div>
+            </div>
+          </div>
+
+          <div id="tr-wallets" class="card" style="display: none">
+            <h3 class="ex-section-title"><i class="fas fa-wallet"></i> Your balances</h3>
+            <div class="form-text" style="margin-bottom: 0.5rem">
+              FLO ID: <strong id="tr-flo-id">—</strong>
+            </div>
+            <div class="xlm-tabs">
+              <button
+                class="xlm-tab-btn active"
+                data-tr-chain="ethereum"
+                onclick="TransferUI.selectChain('ethereum')"
+              >
+                <i class="fas fa-coins"></i> ERC-20
+              </button>
+              <button
+                class="xlm-tab-btn"
+                data-tr-chain="bsc"
+                onclick="TransferUI.selectChain('bsc')"
+              >
+                <i class="fas fa-coins"></i> BEP-20
+              </button>
+              <button
+                class="xlm-tab-btn"
+                data-tr-chain="tron"
+                onclick="TransferUI.selectChain('tron')"
+              >
+                <i class="fas fa-coins"></i> TRC-20
+              </button>
+            </div>
+            <div id="tr-wallet-list"></div>
+          </div>
+
+          <div id="tr-transfer-form" class="card" style="display: none">
+            <h3 class="ex-section-title">
+              <i class="fas fa-arrow-right-arrow-left"></i> Transfer
+            </h3>
+
+            <div class="ex-row">
+              <div class="form-group">
+                <label for="tr-from"><i class="fas fa-link"></i> From</label>
+                <select id="tr-from" class="form-input">
+                  <option value="ethereum">Ethereum — USDT</option>
+                  <option value="bsc">BNB Chain — USDT</option>
+                  <option value="tron">Tron — USDT</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="tr-to"><i class="fas fa-link"></i> To</label>
+                <select id="tr-to" class="form-input">
+                  <option value="tron">Tron — USDT</option>
+                  <option value="ethereum">Ethereum — USDT</option>
+                  <option value="bsc">BNB Chain — USDT</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tr-amount"><i class="fas fa-coins"></i> Amount (USDT)</label>
+              <div class="input-with-actions">
+                <input
+                  type="number"
+                  id="tr-amount"
+                  class="form-input"
+                  placeholder="0.00"
+                  min="0"
+                  step="any"
+                />
+                <button
+                  type="button"
+                  class="input-action-btn clear-btn"
+                  onclick="clearInput('tr-amount')"
+                >
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tr-recipient"><i class="fas fa-user"></i> Recipient address</label>
+              <div class="input-with-actions">
+                <input
+                  type="text"
+                  id="tr-recipient"
+                  class="form-input"
+                  placeholder="T…"
+                />
+                <button
+                  type="button"
+                  class="input-action-btn clear-btn"
+                  onclick="clearInput('tr-recipient')"
+                >
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+              <div class="form-text" id="tr-recipient-hint"></div>
+            </div>
+
+            <div id="tr-quote" class="output" style="margin-top: 0.5rem"></div>
+
+            <button id="tr-send-btn" class="btn btn-primary btn-block" disabled>
+              <i class="fas fa-paper-plane"></i> Continue
+            </button>
+            <div class="form-text" id="tr-send-reason" style="text-align: center"></div>
+          </div>
+
+        </div>
+
         <div id="exchange-tab" class="page tab-content hidden">
           <div class="page-header">
             <h2><i class="fas fa-exchange-alt"></i> Exchange</h2>
@@ -921,6 +1057,59 @@
       </div>
     </div>
 
+    <!-- Transfer Confirmation Modal (cross-chain) -->
+    <div id="tr-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content confirm-modal">
+        <div class="modal-header">
+          <h3><i class="fa-solid fa-right-left"></i> Confirm Transfer</h3>
+          <button class="modal-close" onclick="TransferUI.closeModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="confirm-details" id="tr-modal-body"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn cancel" onclick="TransferUI.closeModal()">
+            <i class="fa-solid fa-xmark"></i> Cancel
+          </button>
+          <button
+            class="modal-btn confirm"
+            id="tr-modal-send"
+            onclick="TransferUI.sign()"
+          >
+            <i class="fa-solid fa-check"></i> Sign &amp; Send
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transfer Success Modal -->
+    <div id="tr-success-modal" class="modal-overlay" style="display: none">
+      <div class="modal-content success-modal">
+        <div class="modal-header success">
+          <div class="success-icon">
+            <i class="fa-solid fa-check-circle"></i>
+          </div>
+          <h3>Transfer Complete!</h3>
+        </div>
+        <div class="modal-body">
+          <div class="success-details" id="tr-success-body"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn secondary" id="tr-success-explorer">
+            <i class="fa-solid fa-external-link-alt"></i> View on Explorer
+          </button>
+          <button
+            class="modal-btn confirm"
+            onclick="TransferUI.closeSuccess()"
+          >
+            <i class="fa-solid fa-check"></i> Done
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Success Modal -->
     <div id="success-modal" class="modal-overlay" style="display: none">
       <div class="modal-content success-modal">
@@ -992,6 +1181,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="config.js"></script>
     <script src="exchange.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+    <script src="transferCrypto.js"></script>
+    <script src="transfer.js"></script>
 
     <script>
       // Clear input helper
@@ -2808,6 +3000,10 @@
       <button class="nav-btn" data-page="send">
         <i class="fas fa-paper-plane"></i>
         <span>Send</span>
+      </button>
+      <button class="nav-btn" data-page="transfer">
+        <i class="fas fa-globe"></i>
+        <span>Transfer</span>
       </button>
       <button class="nav-btn" data-page="exchange">
         <i class="fas fa-exchange-alt"></i>

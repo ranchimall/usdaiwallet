@@ -3550,3 +3550,30 @@ select.form-input:focus {
     font-size: 0.95rem;
   }
 }
+
+@media (max-width: 480px) {
+  #transfer-tab .xlm-tabs {
+    gap: 0.25rem;
+    padding: 0.25rem;
+    min-width: 0;
+  }
+  #transfer-tab .xlm-tab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    justify-content: center;
+  }
+  #transfer-tab .xlm-tab-btn i {
+    display: none; /* icons cost more width than the labels need */
+  }
+  #transfer-tab .blockchain-section {
+    padding: 1rem;
+  }
+  #transfer-tab .detail-value code,
+  #transfer-tab code.detail-value {
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+}
